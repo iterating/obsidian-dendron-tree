@@ -38,6 +38,14 @@ export default class DendronTreePlugin extends Plugin {
       this.activateView();
     });
 
+    this.addCommand({
+      id: "open-dendron-tree",
+      name: "Open Dendron Tree",
+      callback: () => {
+        void this.activateView();
+      },
+    });
+
     this.app.workspace.onLayoutReady(() => {
       this.onRootFolderChanged();
 
