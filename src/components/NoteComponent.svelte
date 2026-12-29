@@ -1,36 +1,69 @@
 <script lang="ts">
-  import type { Action } from "svelte/types/runtime/action";
+  import type { Attachment } from "svelte/attachments";
+  import NoteComponent from "./NoteComponent.svelte";
   import { slide } from "svelte/transition";
   import { Note } from "../engine/note";
   import { Menu, Notice, Platform, getIcon } from "obsidian";
   import { activeFile, getPlugin, showVaultPath } from "../store";
-  import { OpenFileTarget, openFile } from "../utils";
+  import { type OpenFileTarget, openFile } from "../utils";
   import { LookupModal } from "../modal/lookup";
   import { MoveNamespaceModal } from "../modal/move-namespace";
-  import { CreatableFileType, DendronVault } from "src/engine/vault";
+  import { type CreatableFileType, type DendronVault } from "src/engine/vault";
   import { isSyntheticTreeNote, validateNamespaceMoveEndpoints } from "../engine/namespace-move";
   import { namespaceDragState } from "./drag-state";
-  import { createEventDispatcher, onMount, tick } from "svelte";
-  import { createFocusRegistry, FocusNotesFunction } from "./focus-registry";
+  import { onMount, tick } from "svelte";
+  import { createFocusRegistry, type FocusNotesFunction } from "./focus-registry";
 
-  export let note: Note;
-  export let isRoot: boolean = false;
-  export let vault: DendronVault;
-  export let registerFocusNotes:
-    | ((name: string, focus: FocusNotesFunction) => () => void)
-    | undefined = undefined;
+  interface Props {
+    note: Note;
+    isRoot?: boolean;
+    vault: DendronVault;
+    registerFocusNotes?: (name: string, focus: FocusNotesFunction) => () => void;
+    onOpenNote?: (note: Note) => void;
+  }
+
+  let {
+    note,
+    isRoot = false,
+    vault,
+    registerFocusNotes = undefined,
+    onOpenNote = undefined,
+  }: Props = $props();
 
   let headerElement: HTMLDivElement;
-  let isCollapsed = true;
-  let isDropTarget = false;
-  $: isActive = note.file && $activeFile === note.file;
+  let isCollapsed = $state(true);
+  let isDropTarget = $state(false);
+  const isActive = $derived(note.file && $activeFile === note.file);
 
-  const icon: Action = function (node) {
+  const icon: Attachment = function (node) {
     node.appendChild(getIcon("right-triangle")!);
   };
 
   function openNoteFile(target: undefined | OpenFileTarget) {
     openFile(getPlugin().app, note.file, { openTarget: target });
+  }
+
+  function activate() {
+    if (suppressNextClick) {
+      suppressNextClick = false;
+      return;
+    }
+    onOpenNote?.(note);
+    openNoteFile(undefined);
+    isCollapsed = false;
+  }
+
+  function onSelfKeydown(e: KeyboardEvent) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    activate();
+  }
+
+  function onIconKeydown(e: KeyboardEvent) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    isCollapsed = !isCollapsed;
   }
 
   async function createCurrentNote(fileType: CreatableFileType) {
@@ -333,73 +366,68 @@
 
   onMount(() => registerFocusNotes?.(note.name, focusNotes));
 
-  interface $$Events {
-    openNote: CustomEvent<Note>;
-  }
-
-  const dispatcher = createEventDispatcher();
 </script>
 
-<div class="tree-item is-clickable" class:is-collapsed={isCollapsed}>
+<div class={`tree-item is-clickable${isCollapsed ? " is-collapsed" : ""}`}>
   <div
-    class="tree-item-self is-clickable mod-collapsible is-active"
-    class:is-active={isActive}
-    on:click={() => {
-      if (suppressNextClick) {
-        suppressNextClick = false;
-        return;
-      }
-      dispatcher("openNote", note);
-      openNoteFile(undefined);
-      isCollapsed = false;
-    }}
-    on:contextmenu={openMenu}
-    on:pointerdown={onPointerDown}
-    on:pointermove={onPointerMove}
-    on:pointerup={onPointerEnd}
-    on:pointercancel={onPointerEnd}
+    class={`tree-item-self is-clickable mod-collapsible${isActive ? " is-active" : ""}${isDropTarget ? " is-drop-target" : ""}`}
+    onclick={activate}
+    onkeydown={onSelfKeydown}
+    role="treeitem"
+    tabindex={0}
+    aria-expanded={note.children.length > 0 ? !isCollapsed : undefined}
+    aria-selected={!!isActive}
+    oncontextmenu={openMenu}
+    onpointerdown={onPointerDown}
+    onpointermove={onPointerMove}
+    onpointerup={onPointerEnd}
+    onpointercancel={onPointerEnd}
     draggable={canDragNote()}
-    on:dragstart={onDragStart}
-    on:dragend={onDragEnd}
-    on:dragover={onDragOver}
-    on:dragleave={onDragLeave}
-    on:drop={onDrop}
-    class:is-drop-target={isDropTarget}
+    ondragstart={onDragStart}
+    ondragend={onDragEnd}
+    ondragover={onDragOver}
+    ondragleave={onDragLeave}
+    ondrop={onDrop}
     bind:this={headerElement}
   >
     {#if note.children.length > 0}
       <div
-        class="tree-item-icon collapse-icon"
-        class:is-collapsed={isCollapsed}
-        use:icon
-        on:click|stopPropagation={() => {
+        class={`tree-item-icon collapse-icon${isCollapsed ? " is-collapsed" : ""}`}
+        {@attach icon}
+        role="button"
+        tabindex={0}
+        aria-label={isCollapsed ? "Expand" : "Collapse"}
+        onclick={(e) => {
+          e.stopPropagation();
           isCollapsed = !isCollapsed;
         }}
-      />
+        onkeydown={onIconKeydown}
+      ></div>
     {/if}
     <div class="tree-item-inner">
       {note.title + (isRoot && $showVaultPath ? ` (${vault.config.name})` : "")}
     </div>
     {#if !note.file}
-      <div class="dendron-tree-not-found" />
+      <div class="dendron-tree-not-found"></div>
     {/if}
   </div>
   {#if note.children.length > 0 && !isCollapsed}
     <div
       class="tree-item-children"
+      role="group"
       transition:slide={{ duration: 100 }}
-      on:introstart={expandTransitionStart}
-      on:introend={() => {
+      onintrostart={expandTransitionStart}
+      onintroend={() => {
         // expandTransitionEnd is dyanmic listener
         expandTransitionEnd();
       }}
     >
       {#each note.children as child (child.name)}
-        <svelte:self
+        <NoteComponent
           note={child}
           {vault}
           registerFocusNotes={childrenFocus.register}
-          on:openNote
+          {onOpenNote}
         />
       {/each}
     </div>

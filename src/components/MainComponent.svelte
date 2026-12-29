@@ -4,7 +4,10 @@
   import { DendronVault } from "../engine/vault";
   import { Note } from "../engine/note";
 
-  const children: Record<string, NoteComponent> = {};
+  type NoteComponentExports = {
+    focusNotes: (pathNotes: Note[]) => Promise<boolean>;
+  };
+  const children: Record<string, NoteComponentExports> = {};
 
   let pendingOpenNote: Note | null = null;
 
@@ -36,19 +39,19 @@
     return success;
   }
 
-  function onOpenNote(e: CustomEvent<Note>) {
-    pendingOpenNote = e.detail;
+  function onOpenNote(n: Note) {
+    pendingOpenNote = n;
   }
 </script>
 
-<div>
+<div role="tree">
   {#each $dendronVaultList as vault (vault.config.name)}
     <NoteComponent
       note={vault.tree.root}
       isRoot
       {vault}
       bind:this={children[vault.config.name]}
-      on:openNote={onOpenNote}
+      onOpenNote={onOpenNote}
     />
   {/each}
 </div>

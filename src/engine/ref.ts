@@ -1,4 +1,4 @@
-import { CachedMetadata, HeadingCache, TFile } from "obsidian";
+import { type CachedMetadata, type HeadingCache, TFile } from "obsidian";
 import { Note } from "./note";
 import { DendronVault } from "./vault";
 import GithubSlugger from "github-slugger";

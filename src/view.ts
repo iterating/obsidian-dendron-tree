@@ -1,4 +1,5 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
+import { mount, unmount } from "svelte";
 
 import Component from "./components/MainComponent.svelte";
 import DendronTreePlugin from "./main";
@@ -8,7 +9,12 @@ import { dendronActivityBarName } from "./icons";
 export const VIEW_TYPE_DENDRON = "dendron-tree-view";
 
 export class DendronView extends ItemView {
-  component: Component;
+  component!: {
+    focusTo: (
+      vault: import("./engine/vault").DendronVault,
+      note: import("./engine/note").Note
+    ) => Promise<boolean>;
+  };
   icon = dendronActivityBarName;
 
   constructor(leaf: WorkspaceLeaf, private plugin: DendronTreePlugin) {
@@ -25,9 +31,9 @@ export class DendronView extends ItemView {
 
   async onOpen() {
     store.plugin.set(this.plugin);
-    this.component = new Component({
+    this.component = mount(Component, {
       target: this.contentEl,
-    });
+    }) as unknown as DendronView["component"];
 
     const file = this.plugin.app.workspace.getActiveFile();
     if (file && this.plugin.settings.autoReveal) {
@@ -36,6 +42,6 @@ export class DendronView extends ItemView {
   }
 
   async onClose() {
-    this.component.$destroy();
+    unmount(this.component);
   }
 }

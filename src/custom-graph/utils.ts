@@ -1,4 +1,4 @@
-import { GraphView, LocalGraphView, View } from "obsidian";
+import { type GraphView, type LocalGraphView, View } from "obsidian";
 
 export function isGraphView(view: View): view is GraphView {
   return view.getViewType() === "graph";

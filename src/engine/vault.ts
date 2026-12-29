@@ -1,8 +1,8 @@
 import { App, Notice, TAbstractFile, TFile, TFolder } from "obsidian";
-import { Note, NoteMetadata, NoteTree, getTreeFileName, isTreeFileExtension } from "./note";
+import { Note, type NoteMetadata, NoteTree, getTreeFileName, isTreeFileExtension } from "./note";
 import { InvalidRootModal } from "../modal/invalid-root";
 import { generateUUID, getFolderFile } from "../utils";
-import { ParsedPath } from "../path";
+import { type ParsedPath } from "../path";
 import { planNamespaceMove } from "./namespace-move";
 import { rewriteVaultCanvasReferences } from "./canvas-references";
 

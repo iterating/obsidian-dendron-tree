@@ -2,15 +2,15 @@ import { syntaxTree, tokenClassNodeProp } from "@codemirror/language";
 import { RangeSetBuilder } from "@codemirror/state";
 import {
   Decoration,
-  DecorationSet,
+  type DecorationSet,
   EditorView,
-  PluginValue,
+  type PluginValue,
   ViewUpdate,
   WidgetType,
 } from "@codemirror/view";
 import { editorInfoField, App } from "obsidian";
 import { editorLivePreviewField } from "obsidian";
-import { RefTarget } from "../engine/ref";
+import { type RefTarget } from "../engine/ref";
 import { DendronWorkspace } from "../engine/workspace";
 import { renderLinkTitle } from "./link-render";
 

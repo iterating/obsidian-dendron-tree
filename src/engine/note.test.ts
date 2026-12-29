@@ -50,7 +50,7 @@ describe("note class", () => {
 
     origParent.appendChild(child);
 
-    expect(() => parent.appendChild(child)).toThrowError("has parent");
+    expect(() => parent.appendChild(child)).toThrow("has parent");
   });
   it("find children work", () => {
     const parent = new Note("parent", true);

@@ -1,4 +1,4 @@
-import { EditorView, PluginValue, ViewUpdate } from "@codemirror/view";
+import { EditorView, type PluginValue, ViewUpdate } from "@codemirror/view";
 import { App, Component, editorLivePreviewField } from "obsidian";
 import { NoteRefRenderChild, createRefRenderer } from "./ref-render";
 import { DendronWorkspace } from "../engine/workspace";

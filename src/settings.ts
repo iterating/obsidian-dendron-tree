@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import DendronTreePlugin from "./main";
-import { VaultConfig } from "./engine/vault";
+import { type VaultConfig } from "./engine/vault";
 import { AddVaultModal } from "./modal/add-vault";
 
 export interface DendronTreePluginSettings {

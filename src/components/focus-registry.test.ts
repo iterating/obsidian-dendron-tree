@@ -1,4 +1,4 @@
-import { createFocusRegistry, FocusNotesFunction } from "./focus-registry";
+import { createFocusRegistry, type FocusNotesFunction } from "./focus-registry";
 
 const focus: FocusNotesFunction = async () => true;
 

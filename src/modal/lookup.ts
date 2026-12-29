@@ -1,7 +1,7 @@
 import { App, SuggestModal, getIcon } from "obsidian";
 import { Note } from "../engine/note";
 import { openFile } from "../utils";
-import { CreatableFileType, DendronVault } from "../engine/vault";
+import { type CreatableFileType, DendronVault } from "../engine/vault";
 import { SelectVaultModal } from "./select-vault";
 import { DendronWorkspace } from "../engine/workspace";
 import { CreateNoteWarning } from "./create-note-warning";

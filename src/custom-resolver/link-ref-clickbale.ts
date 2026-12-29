@@ -1,4 +1,4 @@
-import { EditorView, PluginValue } from "@codemirror/view";
+import { EditorView, type PluginValue } from "@codemirror/view";
 import { Editor, editorInfoField } from "obsidian";
 
 type GetClickableTokenType = Required<Editor>["getClickableTokenAt"];

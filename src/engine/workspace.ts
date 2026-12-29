@@ -1,7 +1,7 @@
 import { App, TFolder, parseLinktext } from "obsidian";
-import { DendronVault, VaultConfig } from "./vault";
+import { DendronVault, type VaultConfig } from "./vault";
 import { getFolderFile } from "../utils";
-import { RefTarget, parseRefSubpath } from "./ref";
+import { type RefTarget, parseRefSubpath } from "./ref";
 import { parsePath } from "../path";
 
 export const DENDRON_URI_START = "dendron://";

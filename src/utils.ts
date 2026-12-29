@@ -1,4 +1,4 @@
-import { App, OpenViewState, TAbstractFile, TFile, Vault } from "obsidian";
+import { App, type OpenViewState, TAbstractFile, TFile, Vault } from "obsidian";
 import { customAlphabet as nanoid } from "nanoid";
 
 export function getFolderFile(vault: Vault, path: string) {

@@ -3,13 +3,13 @@ import {
   ButtonComponent,
   MarkdownRenderChild,
   MarkdownRenderer,
-  MarkdownRendererConstructorType,
-  OpenViewState,
+  type MarkdownRendererConstructorType,
+  type OpenViewState,
   TFile,
   setIcon,
 } from "obsidian";
 import { openFile } from "../utils";
-import { MaybeNoteRef, RefRange, getRefContentRange, anchorToLinkSubpath } from "../engine/ref";
+import { type MaybeNoteRef, type RefRange, getRefContentRange, anchorToLinkSubpath } from "../engine/ref";
 import { dendronActivityBarName } from "../icons";
 
 const MarkdownRendererConstructor = MarkdownRenderer as unknown as MarkdownRendererConstructorType;

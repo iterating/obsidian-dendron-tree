@@ -1,4 +1,4 @@
-import { GraphNode } from "obsidian";
+import { type GraphNode } from "obsidian";
 import { DENDRON_URI_START, DendronWorkspace } from "src/engine/workspace";
 
 export function createNodeTextHandler(workspace: DendronWorkspace): GraphNode["getDisplayText"] {

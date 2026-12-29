@@ -1,4 +1,4 @@
-import { Component, MarkdownPreviewRenderer, PagePreviewPlugin, Plugin, Workspace } from "obsidian";
+import { Component, MarkdownPreviewRenderer, type PagePreviewPlugin, Plugin, Workspace } from "obsidian";
 import { DendronWorkspace } from "../engine/workspace";
 import { createLinkHoverHandler } from "./link-hover";
 import { ViewPlugin } from "@codemirror/view";
@@ -13,25 +13,30 @@ export class CustomResolver extends Component {
   pagePreviewPlugin?: PagePreviewPlugin;
   originalLinkHover: PagePreviewPlugin["onLinkHover"];
   originalOpenLinkText: Workspace["openLinkText"];
-  refPostProcessor = createRefMarkdownProcessor(this.plugin.app, this.workspace);
-  linkPostProcessor = createLinkMarkdownProcessor(this.plugin.app, this.workspace);
-  refEditorExtenstion = ViewPlugin.define((v) => {
-    return new RefLivePlugin(this.plugin.app, this.workspace);
-  });
-  linkEditorExtenstion = ViewPlugin.define(
-    (view) => {
-      return new LinkLivePlugin(this.plugin.app, this.workspace, view);
-    },
-    {
-      decorations: (value) => value.decorations,
-    }
-  );
-  linkRefClickbaleExtension = ViewPlugin.define((v) => {
-    return new LinkRefClickbale(v);
-  });
+  refPostProcessor: ReturnType<typeof createRefMarkdownProcessor>;
+  linkPostProcessor: ReturnType<typeof createLinkMarkdownProcessor>;
+  refEditorExtenstion: ViewPlugin<RefLivePlugin>;
+  linkEditorExtenstion: ViewPlugin<LinkLivePlugin>;
+  linkRefClickbaleExtension: ViewPlugin<LinkRefClickbale>;
 
   constructor(public plugin: Plugin, public workspace: DendronWorkspace) {
     super();
+    this.refPostProcessor = createRefMarkdownProcessor(plugin.app, workspace);
+    this.linkPostProcessor = createLinkMarkdownProcessor(plugin.app, workspace);
+    this.refEditorExtenstion = ViewPlugin.define((v) => {
+      return new RefLivePlugin(plugin.app, workspace);
+    });
+    this.linkEditorExtenstion = ViewPlugin.define(
+      (view) => {
+        return new LinkLivePlugin(plugin.app, workspace, view);
+      },
+      {
+        decorations: (value) => value.decorations,
+      }
+    );
+    this.linkRefClickbaleExtension = ViewPlugin.define((v) => {
+      return new LinkRefClickbale(v);
+    });
   }
 
   onload(): void {

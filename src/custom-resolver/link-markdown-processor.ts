@@ -1,4 +1,4 @@
-import { App, MarkdownPostProcessor } from "obsidian";
+import { App, type MarkdownPostProcessor } from "obsidian";
 import { DendronWorkspace } from "../engine/workspace";
 import { renderLinkTitle } from "./link-render";
 

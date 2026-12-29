@@ -1,5 +1,5 @@
 import { App, Modal, Notice, PopoverSuggest, Setting, TFolder, TextComponent } from "obsidian";
-import { VaultConfig } from "src/engine/vault";
+import { type VaultConfig } from "src/engine/vault";
 
 class FolderSuggester extends PopoverSuggest<TFolder> {
   constructor(

@@ -1,4 +1,4 @@
-import { App, HoverPopover, PagePreviewPlugin, PopoverState } from "obsidian";
+import { App, HoverPopover, type PagePreviewPlugin, PopoverState } from "obsidian";
 import { DendronWorkspace } from "src/engine/workspace";
 import { NoteRefRenderChild, createRefRenderer } from "./ref-render";
 

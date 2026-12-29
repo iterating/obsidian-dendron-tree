@@ -3,7 +3,7 @@ import { DendronView, VIEW_TYPE_DENDRON } from "./view";
 import { activeFile, dendronVaultList } from "./store";
 import { LookupModal } from "./modal/lookup";
 import { dendronActivityBarIcon, dendronActivityBarName } from "./icons";
-import { DEFAULT_SETTINGS, DendronTreePluginSettings, DendronTreeSettingTab } from "./settings";
+import { DEFAULT_SETTINGS, type DendronTreePluginSettings, DendronTreeSettingTab } from "./settings";
 import { parsePath } from "./path";
 import { DendronWorkspace } from "./engine/workspace";
 import { CustomResolver } from "./custom-resolver";
@@ -11,7 +11,7 @@ import { CustomGraph } from "./custom-graph";
 import { getTreeFileName } from "./engine/note";
 
 export default class DendronTreePlugin extends Plugin {
-  settings: DendronTreePluginSettings;
+  declare settings: DendronTreePluginSettings;
   workspace: DendronWorkspace = new DendronWorkspace(this.app);
   customResolver?: CustomResolver;
   customGraph?: CustomGraph;
@@ -193,6 +193,7 @@ export default class DendronTreePlugin extends Plugin {
     const leafs = this.app.workspace.getLeavesOfType(VIEW_TYPE_DENDRON);
     if (leafs.length == 0) {
       const leaf = this.app.workspace.getLeftLeaf(false);
+      if (!leaf) return;
       await leaf.setViewState({
         type: VIEW_TYPE_DENDRON,
         active: true,

@@ -1,4 +1,4 @@
-import { App, GraphData, GraphEngine, GraphNodeData, LocalGraphData, TFile } from "obsidian";
+import { App, type GraphData, type GraphEngine, type GraphNodeData, type LocalGraphData, TFile } from "obsidian";
 import { Note } from "src/engine/note";
 import { DendronVault } from "src/engine/vault";
 import { DendronWorkspace } from "src/engine/workspace";
