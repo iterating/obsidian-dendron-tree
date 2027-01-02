@@ -9,6 +9,7 @@ export const getPlugin = () => get(plugin);
 export const activeFile = writable<TFile | null>();
 
 export const dendronVaultList = writable<DendronVault[]>([]);
+export const treeRevision = writable(0);
 export const getDendronVaultList = () => get(dendronVaultList);
 
 export const showVaultPath = derived(dendronVaultList, ($list) => $list.length > 1);

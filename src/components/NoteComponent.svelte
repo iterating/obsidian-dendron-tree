@@ -4,7 +4,7 @@
   import { slide } from "svelte/transition";
   import { Note } from "../engine/note";
   import { Menu, Notice, Platform, getIcon } from "obsidian";
-  import { activeFile, getPlugin, showVaultPath } from "../store";
+  import { activeFile, getPlugin, showVaultPath, treeRevision } from "../store";
   import { type OpenFileTarget, openFile } from "../utils";
   import { LookupModal } from "../modal/lookup";
   import { MoveNamespaceModal } from "../modal/move-namespace";
@@ -33,7 +33,20 @@
   let headerElement: HTMLDivElement;
   let isCollapsed = $state(true);
   let isDropTarget = $state(false);
-  const isActive = $derived(note.file && $activeFile === note.file);
+
+  // The engine mutates Note objects in place, so their fields are invisible
+  // to fine-grained reactivity. This view-model re-reads them whenever the
+  // tree revision bumps, which is what actually reaches the template.
+  const vm = $derived.by(() => {
+    void $treeRevision;
+    return {
+      children: note.children,
+      title: note.title,
+      file: note.file,
+      canDrag: canDragNote(),
+    };
+  });
+  const isActive = $derived(vm.file && $activeFile === vm.file);
 
   const icon: Attachment = function (node) {
     node.appendChild(getIcon("right-triangle")!);
@@ -375,14 +388,14 @@
     onkeydown={onSelfKeydown}
     role="treeitem"
     tabindex={0}
-    aria-expanded={note.children.length > 0 ? !isCollapsed : undefined}
+    aria-expanded={vm.children.length > 0 ? !isCollapsed : undefined}
     aria-selected={!!isActive}
     oncontextmenu={openMenu}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
     onpointerup={onPointerEnd}
     onpointercancel={onPointerEnd}
-    draggable={canDragNote()}
+    draggable={vm.canDrag}
     ondragstart={onDragStart}
     ondragend={onDragEnd}
     ondragover={onDragOver}
@@ -390,7 +403,7 @@
     ondrop={onDrop}
     bind:this={headerElement}
   >
-    {#if note.children.length > 0}
+    {#if vm.children.length > 0}
       <div
         class={`tree-item-icon collapse-icon${isCollapsed ? " is-collapsed" : ""}`}
         {@attach icon}
@@ -405,13 +418,13 @@
       ></div>
     {/if}
     <div class="tree-item-inner">
-      {note.title + (isRoot && $showVaultPath ? ` (${vault.config.name})` : "")}
+      {vm.title + (isRoot && $showVaultPath ? ` (${vault.config.name})` : "")}
     </div>
-    {#if !note.file}
+    {#if !vm.file}
       <div class="dendron-tree-not-found"></div>
     {/if}
   </div>
-  {#if note.children.length > 0 && !isCollapsed}
+  {#if vm.children.length > 0 && !isCollapsed}
     <div
       class="tree-item-children"
       role="group"
@@ -422,7 +435,7 @@
         expandTransitionEnd();
       }}
     >
-      {#each note.children as child (child.name)}
+      {#each vm.children as child (child.name)}
         <NoteComponent
           note={child}
           {vault}

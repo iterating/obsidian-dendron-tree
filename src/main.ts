@@ -1,6 +1,6 @@
 import { Menu, Plugin, TAbstractFile, TFile, addIcon } from "obsidian";
 import { DendronView, VIEW_TYPE_DENDRON } from "./view";
-import { activeFile, dendronVaultList } from "./store";
+import { activeFile, dendronVaultList, treeRevision } from "./store";
 import { LookupModal } from "./modal/lookup";
 import { dendronActivityBarIcon, dendronActivityBarName } from "./icons";
 import { DEFAULT_SETTINGS, type DendronTreePluginSettings, DendronTreeSettingTab } from "./settings";
@@ -120,6 +120,7 @@ export default class DendronTreePlugin extends Plugin {
 
   updateNoteStore() {
     dendronVaultList.set(this.workspace.vaultList);
+    treeRevision.update((n) => n + 1);
   }
 
   onCreateFile = async (file: TAbstractFile) => {
